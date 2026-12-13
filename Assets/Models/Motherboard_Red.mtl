@@ -1,0 +1,112 @@
+newmtl PCB
+Kd 0.03 0.03 0.04
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Dark
+Kd 0.12 0.12 0.14
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Red
+Kd 0.82 0.06 0.1
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Silver
+Kd 0.78 0.78 0.82
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl SilverD
+Kd 0.45 0.45 0.5
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Gold
+Kd 0.88 0.7 0.22
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl White
+Kd 0.94 0.94 0.94
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Black
+Kd 0.015 0.015 0.02
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Pins
+Kd 0.32 0.24 0.17
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Choke
+Kd 0.42 0.42 0.46
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl LEDred
+Kd 1.0 0.15 0.15
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Jack_R
+Kd 0.9 0.25 0.25
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Jack_G
+Kd 0.25 0.78 0.35
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Jack_B
+Kd 0.28 0.55 0.92
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl Jack_W
+Kd 0.9 0.9 0.9
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+
+newmtl CapBody
+Kd 0.05 0.05 0.06
+Ka 0.1 0.1 0.1
+Ks 0.25 0.25 0.25
+Ns 40
+d 1
+

@@ -7,10 +7,13 @@ EditorBuildSettings:
   m_Scenes:
   - enabled: 0
     path: Assets/Scenes/P09 Vhirginia.unity
-    guid: 0d94970057eff4340b9142d89befbbf0
-  - enabled: 1
+    guid: 1ed738d6d4ac2874e885aee8e8c55a9b
+  - enabled: 0
     path: Assets/Scenes/Pertemuan12_ARInteraction.unity
-    guid: bc6fd8bf5591033428987ccd4e12fdaa
+    guid: b8a4f658b66a56a4e9f54fb30a18e300
+  - enabled: 1
+    path: Assets/Scenes/UAS_Motherboard.unity
+    guid: 05aa9b0a4d083d64c814e9b6a04ccccb
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 678e0625f9ac6514fa8bc0e4d6c581b7, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class ARObjectController : MonoBehaviour
@@ -9,14 +8,32 @@ public class ARObjectController : MonoBehaviour
 
     [Header("Rotation")]
     public float rotateStep = 15f;
+    [Tooltip("Putar child pertama (model) agar tidak tertimpa tracking pada root.")]
+    public bool rotateChild = true;
 
-    [Header("Scale")]
+    [Header("Scale (relatif terhadap ukuran awal)")]
     public float scaleFactor = 1.15f;
-    public float minScale = 0.2f;
-    public float maxScale = 3.0f;
+    public float minScale = 0.2f;   // 0.2x ukuran awal
+    public float maxScale = 2.0f;   // 2x ukuran awal
 
-    [Header("Optional Feedback")]
+    [Header("Feedback Audio")]
     public AudioSource audioSource;
+    [Tooltip("Klip per tombol. Jika kosong, memakai klip bawaan AudioSource.")]
+    public AudioClip rotateClip;
+    public AudioClip scaleUpClip;
+    public AudioClip scaleDownClip;
+
+    [Header("Feedback Visual (opsional)")]
+    [Tooltip("Model akan 'berdenyut' sebentar saat interaksi berhasil.")]
+    public bool visualPulse = true;
+    public float pulseAmount = 1.06f;
+    public float pulseDuration = 0.12f;
+
+    private Transform scaleOwner;
+    private Vector3 initialScale = Vector3.one;
+    private float pulseTimer = -1f;
+    private Transform pulseTarget;
+    private Vector3 pulseBaseScale;
 
     void Start()
     {
@@ -28,20 +45,9 @@ public class ARObjectController : MonoBehaviour
         if (targetObject != null) return;
 
         GameObject found = GameObject.FindGameObjectWithTag(targetTag);
-
         if (found != null)
         {
-            Transform pivot = found.transform.Find("ModelPivot");
-
-            if (pivot != null)
-            {
-                targetObject = pivot;
-                Debug.Log("ModelPivot berhasil ditemukan!");
-            }
-            else
-            {
-                Debug.LogWarning("ModelPivot tidak ditemukan pada objek AR!");
-            }
+            targetObject = found.transform;
         }
     }
 
@@ -54,82 +60,121 @@ public class ARObjectController : MonoBehaviour
 
         if (targetObject == null)
         {
-            Debug.LogWarning(
-                "Target AR belum ditemukan. Scan marker terlebih dahulu."
-            );
+            Debug.Log("Target AR belum ada. Scan marker terlebih dahulu.");
+            return false;
+        }
 
+        // Marker sedang Lost -> model nonaktif, abaikan tombol
+        if (!targetObject.gameObject.activeInHierarchy)
+        {
+            Debug.Log("Marker sedang tidak terlacak. Arahkan kamera ke marker.");
             return false;
         }
 
         return true;
     }
 
+    private Transform GetRotateTarget()
+    {
+        if (rotateChild && targetObject.childCount > 0)
+        {
+            return targetObject.GetChild(0);
+        }
+        return targetObject;
+    }
+
     public void RotateLeft()
     {
         if (!TargetReady()) return;
-
-        targetObject.Rotate(0f, -rotateStep, 0f, Space.Self);
-
-        Debug.Log("Objek AR berputar ke kiri!");
-
-        PlayFeedback();
+        GetRotateTarget().Rotate(0f, -rotateStep, 0f, Space.Self);
+        PlayFeedback(rotateClip);
     }
 
     public void RotateRight()
     {
         if (!TargetReady()) return;
-
-        targetObject.Rotate(0f, rotateStep, 0f, Space.Self);
-
-        Debug.Log("Objek AR berputar ke kanan!");
-
-        PlayFeedback();
+        GetRotateTarget().Rotate(0f, rotateStep, 0f, Space.Self);
+        PlayFeedback(rotateClip);
     }
 
     public void ScaleUp()
     {
         if (!TargetReady()) return;
-
         ApplyScale(scaleFactor);
-
-        Debug.Log("Ukuran objek AR diperbesar!");
-
-        PlayFeedback();
+        PlayFeedback(scaleUpClip);
     }
 
     public void ScaleDown()
     {
         if (!TargetReady()) return;
-
         ApplyScale(1f / scaleFactor);
-
-        Debug.Log("Ukuran objek AR diperkecil!");
-
-        PlayFeedback();
+        PlayFeedback(scaleDownClip);
     }
 
     private void ApplyScale(float factor)
     {
-        Vector3 current = targetObject.localScale;
+        if (scaleOwner != targetObject)
+        {
+            scaleOwner = targetObject;
+            initialScale = targetObject.localScale;
 
-        float currentX = Mathf.Max(current.x, 0.0001f);
+            if (initialScale.x < 0.0001f)
+            {
+                initialScale = Vector3.one * 0.0001f;
+            }
+        }
 
-        float desiredX = Mathf.Clamp(
-            currentX * factor,
-            minScale,
-            maxScale
-        );
+        float currentRatio = targetObject.localScale.x / initialScale.x;
+        float desiredRatio = Mathf.Clamp(currentRatio * factor, minScale, maxScale);
 
-        float ratio = desiredX / currentX;
-
-        targetObject.localScale = current * ratio;
+        targetObject.localScale = initialScale * desiredRatio;
     }
 
-    private void PlayFeedback()
+    private void PlayFeedback(AudioClip clip)
     {
         if (audioSource != null)
         {
-            audioSource.Play();
+            if (clip != null) audioSource.PlayOneShot(clip);
+            else audioSource.Play();
+        }
+
+        if (visualPulse && targetObject != null)
+        {
+            StartPulse();
+        }
+    }
+
+    private void StartPulse()
+    {
+        Transform t = GetRotateTarget();
+        if (pulseTimer >= 0f && pulseTarget != null)
+        {
+            pulseTarget.localScale = pulseBaseScale; // reset pulse sebelumnya
+        }
+        pulseTarget = t;
+        pulseBaseScale = t.localScale;
+        pulseTimer = 0f;
+    }
+
+    void Update()
+    {
+        if (pulseTimer < 0f) return;
+
+        if (pulseTarget == null)
+        {
+            pulseTimer = -1f;
+            return;
+        }
+
+        pulseTimer += Time.deltaTime;
+        float k = Mathf.Clamp01(pulseTimer / pulseDuration);
+        float s = 1f + (pulseAmount - 1f) * Mathf.Sin(k * Mathf.PI);
+        pulseTarget.localScale = pulseBaseScale * s;
+
+        if (k >= 1f)
+        {
+            pulseTarget.localScale = pulseBaseScale;
+            pulseTimer = -1f;
         }
     }
 }
